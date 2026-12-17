@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+/* The hero frames itself by shape, not only by width. */
+@custom-variant desk (@media (min-width: 56.25rem) and (orientation: landscape));
+@custom-variant easel (@media (orientation: portrait) and (min-aspect-ratio: 3/5));
+@custom-variant aside (@media (max-width: 56.24rem) and (orientation: landscape));
+
+@theme {
+  --color-night: #0e0305;
+  --color-wine: #2a0612;
+  --color-rose: #d9667f;
+  --color-gold: #c9973f;
+  --color-gild: #f0d08a;
+  --color-porcelain: #f7ebe5;
+  --color-blush: #ecd7cd;
+  --color-ink: #2b0b14;
+  --color-mist: #d9bfb8;
+
+  --font-display: var(--font-rosarivo), Georgia, serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-tamil: var(--font-tamil-serif), serif;
+
+  --text-hero: clamp(2.5rem, 5vw, 6rem);
+  --text-title: clamp(2.25rem, 4.6vw, 4.75rem);
+  --text-chapter: clamp(1.9rem, 2.9vw, 3.1rem);
+  --text-lede: clamp(1.0625rem, 1.2vw, 1.25rem);
+
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-swing: cubic-bezier(0.65, 0, 0.15, 1);
+
+  --breakpoint-lap: 56.25rem;
+}
+
+@layer base {
+  html { background: var(--color-night); scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--color-gold) var(--color-night); -webkit-tap-highlight-color: transparent; }
+  body { background: var(--color-night); color: var(--color-porcelain); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-rose); color: var(--color-night); }
+  :focus-visible { outline: 2px solid var(--color-rose); outline-offset: 4px; }
+  button { cursor: pointer; }
+  [id] { scroll-margin-top: 7rem; }
+}
+
+@utility gutter { padding-inline: clamp(1.25rem, 4.5vw, 5rem); }
+
+/* Gem-cut corners: the one shape every control shares. */
+@utility facet {
+  --cut: 0.7rem;
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+}
+
+@layer components {
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.75rem; min-height: 3.25rem; padding: 0.85rem 1.9rem; font-weight: 600; line-height: 1.2; isolation: isolate; overflow: hidden; transition: color 0.4s var(--ease-silk), transform 0.4s var(--ease-silk); }
+  .btn:active { transform: scale(0.97); }
+  .btn:focus-visible { outline-offset: -5px; outline-color: currentColor; }
+  .btn::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--fill); }
+  .btn::after { content: ""; position: absolute; inset: -20% -60%; z-index: -1; background: linear-gradient(105deg, transparent 42%, rgb(255 250 235 / 0.75) 50%, transparent 58%); transform: translateX(-70%); transition: transform 0s; }
+  .btn:hover::after { transform: translateX(70%); transition: transform 0.9s var(--ease-silk); }
+  .btn-gold { --fill: linear-gradient(100deg, #b98532, #f0d08a 45%, #cf9c43); color: #2a0d08; }
+  .btn-wine { --fill: var(--color-wine); color: var(--color-porcelain); }
+  .btn-line { --fill: color-mix(in srgb, currentColor 14%, transparent); }
+
+  /* Links are threads: the line is pulled out and drawn back in. */
+  .thread { background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 0.15em; }
+  @media (hover: hover) { .thread:hover { animation: thread 0.9s var(--ease-swing); } }
+
+  .field-label { font-size: 0.9375rem; color: color-mix(in srgb, currentColor 72%, transparent); }
+}
+
+@keyframes thread {
+  0% { background-size: 100% 1px; background-position: 100% 100%; }
+  45% { background-size: 0% 1px; background-position: 100% 100%; }
+  46% { background-size: 0% 1px; background-position: 0% 100%; }
+  100% { background-size: 100% 1px; background-position: 0% 100%; }
+}
+
+/* Lines produced by SplitText: room for descenders inside the mask. */
+.line-mask { padding-block: 0.12em 0.16em; margin-block: -0.12em -0.16em; }
+
+/* Header colour follows the section under it. */
+.site-header { color: var(--color-porcelain); transition: color 0.5s, transform 0.7s var(--ease-silk); }
+.site-header[data-tone="light"] { color: var(--color-ink); }
+.site-header[data-hidden="true"]:not(:focus-within) { transform: translateY(-110%); }
+
+/* Loader: shown once per visit, on the home page only. */
+.loader { display: none; }
+html[data-intro="play"] .loader { display: grid; }
+html[data-intro="play"] { overflow: hidden; }
+
+dialog.tray { margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(30rem, 100vw); max-width: none; transform: translateX(100%); transition: transform 0.65s var(--ease-silk), overlay 0.65s allow-discrete, display 0.65s allow-discrete; }
+dialog.tray[open] { transform: none; }
+@starting-style { dialog.tray[open] { transform: translateX(100%); } }
+dialog.tray::backdrop { background: rgb(14 3 5 / 0); transition: background 0.65s, overlay 0.65s allow-discrete, display 0.65s allow-discrete; }
+dialog.tray[open]::backdrop { background: rgb(14 3 5 / 0.6); }
+@starting-style { dialog.tray[open]::backdrop { background: rgb(14 3 5 / 0); } }
+
+/* Route changes. The photo you clicked travels; the page rises behind it. */
+::view-transition { pointer-events: none; background: var(--color-night); }
+::view-transition-group(.morph) { animation-duration: 0.75s; animation-timing-function: var(--ease-swing); z-index: 20; }
+::view-transition-image-pair(.morph) { isolation: auto; }
+::view-transition-old(.morph), ::view-transition-new(.morph) { height: 100%; width: 100%; object-fit: cover; mix-blend-mode: normal; }
+/* photos that are not travelling leave at once */
+::view-transition-old(*):only-child { animation-duration: 0.12s; }
+::view-transition-old(.page) { animation: page-out 0.55s var(--ease-swing) both; }
+::view-transition-new(.page) { animation: page-in 0.8s var(--ease-swing) both; }
+::view-transition-group(site-header) { z-index: 30; }
+@keyframes page-out { to { opacity: 0.25; transform: translateY(-5vh) scale(0.97); } }
+@keyframes page-in { from { clip-path: inset(100% 0 0 0); transform: translateY(6vh); } to { clip-path: inset(0); transform: none; } }
+
+/* Filtering the collection: pieces slide to their new places. */
+::view-transition-group(.piece) { animation-duration: 0.6s; animation-timing-function: var(--ease-silk); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
