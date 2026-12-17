@@ -24,7 +24,7 @@ Set `NEXT_PUBLIC_SITE_URL` to the live address before deploying, so shared links
 
 ## Replacing media
 
-Raw files live in `media-src/` (not in git, keep a backup). `node scripts/media.mjs [film] [spin] [hero] [products] [brand]` converts them into `public/`. Product photos are named by product slug.
+Raw files live in `media-src/` (not in git, keep a backup). `node scripts/media.mjs [film] [spin] [hero] [products] [brand]` converts them into `public/`. Product photos are named by product slug. Film and jhumka stills are cached for a week, so put a changed set in a new folder name.
 
 ## Before launch
 

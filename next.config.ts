@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   images: { formats: ["image/avif", "image/webp"], qualities: [72, 82] },
   headers: async () =>
-    ["/film/:path*", "/spin/:path*", "/hero/:path*", "/brand/:path*"].map((source) => ({
+    ["/film/:path*", "/jhumka/:path*", "/hero/:path*", "/brand/:path*"].map((source) => ({
       source,
       headers: [{ key: "Cache-Control", value: week }],
     })),

@@ -23,24 +23,6 @@ async function pool(items, worker, size = 8) {
   }));
 }
 
-/** Mean change between neighbouring frames, so frames can be spent where the motion is. */
-function motionOf(file) {
-  const raw = ff(["-i", file, "-vf", "scale=320:-1,tblend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-", "-f", "null", "-"]).toString();
-  return [...raw.matchAll(/YAVG=([\d.]+)/g)].map((m) => Number(m[1]));
-}
-
-/** Pick `count` source frames spaced evenly by visual change, not by time. */
-function pickFrames(file, count, floor = 0.35) {
-  const motion = motionOf(file);
-  const cumulative = [0];
-  for (const m of motion) cumulative.push(cumulative.at(-1) + m + floor);
-  const total = cumulative.at(-1);
-  return Array.from({ length: count }, (_, i) => {
-    const target = (i / (count - 1)) * total;
-    return cumulative.findIndex((c) => c >= target - 1e-6);
-  });
-}
-
 /** Story beats per clip: [first source frame, last source frame, stills to spend]. */
 const BEATS = [
   [[0, 76, 31], [76, 191, 9]], // the drop hangs, bursts, settles as a mandala
@@ -71,19 +53,25 @@ async function film() {
   console.log("film wide", list.length, sizeOf(wide), "| tall", half.length, sizeOf(tall));
 }
 
+/**
+ * Source frames for half a turn, front to back, in equal steps of rotation (measured from the
+ * dome's surface and the flower's width, because the clip eases in and out). The second half of
+ * the clip morphs instead of turning; the page mirrors these stills to come back round.
+ */
+const HALF_TURN = [0, 3, 7, 9, 12, 14, 17, 19, 22, 25, 27, 29, 32, 34, 36, 38, 40, 43, 45, 48, 50, 52, 54, 56, 58, 60, 62, 63, 65, 67, 68, 70, 71, 73, 74, 75, 77, 78, 80, 82, 83, 85, 87, 89, 91, 93, 95, 97, 99, 101, 103, 105, 107, 108, 110, 112, 113, 115, 117, 118, 120];
+
 async function spin() {
   const file = path.join(SRC, "spin.mp4");
   if (!existsSync(file)) return console.log("spin: no source yet");
-  const count = 60;
   fresh(TMP);
   ff(["-i", file, path.join(TMP, "%04d.png")]);
-  const out = path.join(OUT, "spin");
+  const out = path.join(OUT, "jhumka");
   fresh(out);
-  // evenly spaced by rotation; the last pick equals the first, so it is left out of the loop
-  await pool(pickFrames(file, count + 1, 0.02).slice(0, count).map((f) => f + 1), (n, i) =>
-    sharp(path.join(TMP, String(n).padStart(4, "0") + ".png")).extract({ left: 420, top: 0, width: 1080, height: 1080 }).resize(900).avif({ quality: 46, effort: 5 }).toFile(path.join(out, pad(i) + ".avif")));
+  // cropped so the jhumka's axis is the exact centre, which is what lets the mirror line up
+  await pool(HALF_TURN, (f, i) =>
+    sharp(path.join(TMP, String(f + 1).padStart(4, "0") + ".png")).extract({ left: 421, top: 0, width: 1080, height: 1080 }).resize(900).avif({ quality: 46, effort: 5 }).toFile(path.join(out, pad(i) + ".avif")));
   rmSync(TMP, { recursive: true, force: true });
-  console.log("spin", count, sizeOf(out));
+  console.log("spin", HALF_TURN.length, sizeOf(out));
 }
 
 async function hero() {
